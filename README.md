@@ -5,8 +5,9 @@
 <h1 align="center">ATG · At the Gates</h1>
 
 <p align="center">
-  A lightweight X11 desktop shell with a top bar, application launcher, wallpaper picker,
-  session menu, and volume and brightness indicators.
+  A lightweight X11 desktop shell with a top bar, application launcher, quick-info
+  dashboard, music picker, wallpaper picker, session menu, and volume and brightness
+  indicators.
 </p>
 
 ## What is this?
@@ -30,6 +31,9 @@ root properties from the window manager. The session menu uses
   The network button uses `nmtui`.
 - Eww with X11 support and either `dgop` or `atop` for System Monitor.
   `powerprofilesctl` and a running power-profiles-daemon enable power profile switching.
+- Optional for the dashboard and music picker: `lm_sensors` for CPU temperature (falls back
+  to the kernel thermal zone), `cmus` with `tmux` or `screen` for headless playback,
+  `ffmpeg` (`ffprobe`) for album tags, and `xdg-user-dirs` for the music directory.
 
 ## Installing
 
@@ -102,6 +106,8 @@ Suggested wmd77 bindings
 | Shortcut | Action |
 | --- | --- |
 | `Super+D` | Open or close the launcher |
+| `Super+I` | Open or close the dashboard |
+| `Super+M` | Open or close the music picker |
 | `Super+Y` | Open or close the wallpaper picker |
 | Volume and brightness keys | Change the level and show the OSD |
 
@@ -114,15 +120,26 @@ action = "spawn"
 arg = "qs -c atg ipc call wallpaper toggle"
 ```
 
-Use the same form for `M-d` with `launcher toggle`. For the media keys, call the `osd`
-target with `volumeUp`, `volumeDown`, `volumeMuteToggle`, `brightnessUp` or `brightnessDown`.
+Use the same form for `M-d` with `launcher toggle`, `M-i` with `dashboard toggle`, and
+`M-m` with `musicpicker toggle`. For the media keys, call the `osd` target with
+`volumeUp`, `volumeDown`, `volumeMuteToggle`, `brightnessUp` or `brightnessDown`.
 With [qsd77](https://github.com/dani-77/qsd77), the popup commands are shorter.
 
 ```sh
 qsd77 launcher -c atg
+qsd77 dashboard -c atg
 qsd77 wallpaper -c atg
 qsd77 session -c atg
 ```
+
+### Dashboard and music picker
+
+`Super+I` opens a panel below the bar on the left with CPU, RAM, temperature and disk
+usage, weather, [cmus](https://cmus.github.io) controls, an `nmtui` shortcut, and quick
+session buttons (Lock, Log Out, Reboot, Power Off). If `cmus` is not running, the music
+card can start it headless in `tmux` or `screen`. Clicking the magnifier icon (or pressing
+`Super+M`) opens the album picker, which searches `cmus`'s library and your XDG music
+folder (`ATG_MUSIC_DIR` overrides the directory).
 
 ### Changing your wallpaper
 

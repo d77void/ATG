@@ -57,6 +57,36 @@ MenuWindow {
         Qt.callLater(() => sessionCommand.running = true);
     }
 
+    function lock(output: var): void {
+        if (output)
+            targetScreen = output;
+        activate(0);
+    }
+
+    function suspend(output: var): void {
+        if (output)
+            targetScreen = output;
+        activate(1);
+    }
+
+    function reboot(output: var): void {
+        if (output)
+            targetScreen = output;
+        activate(2);
+    }
+
+    function poweroff(output: var): void {
+        if (output)
+            targetScreen = output;
+        activate(3);
+    }
+
+    function logout(output: var): void {
+        if (output)
+            targetScreen = output;
+        activate(4);
+    }
+
     Process {
         id: sessionCommand
 

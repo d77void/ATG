@@ -21,6 +21,7 @@ Singleton {
     readonly property color muted: pick("muted", "#444b6a")
     readonly property color blue: pick("blue", "#7aa2f7")
     readonly property color cyan: pick("cyan", "#7dcfff")
+    readonly property color cyanAccent: pick("cyanAccent", "#0db9d7")
     readonly property color magenta: pick("magenta", "#bb9af7")
     readonly property color red: pick("red", "#f7768e")
     readonly property color yellow: pick("yellow", "#e0af68")

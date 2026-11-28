@@ -11,6 +11,7 @@ Scope {
     required property Weather weather
     property bool launcherOpen: false
     property bool sessionOpen: false
+    property bool dashboardOpen: false
     property bool osdOpen: false
     required property string profileLabel
 
@@ -349,14 +350,14 @@ Scope {
 
     BarTooltip {
         anchorCenter: centerRow.x + weatherLabel.x + weatherLabel.width / 2
-        visible: weatherHover.hovered && !bar.launcherOpen && !bar.sessionOpen
+        visible: weatherHover.hovered && !bar.launcherOpen && !bar.sessionOpen && !bar.dashboardOpen
         title: "ATG Weather"
         text: bar.weather.details
     }
 
     BarTooltip {
         anchorCenter: statusArea.x + metrics.x + batteryLabel.x + batteryLabel.width / 2
-        visible: batteryLabel.hovered && !bar.launcherOpen && !bar.sessionOpen && !bar.osdOpen
+        visible: batteryLabel.hovered && !bar.launcherOpen && !bar.sessionOpen && !bar.dashboardOpen && !bar.osdOpen
         title: "ATG Battery"
         text: bar.status.batterySummary + "\nPower profile: " + bar.profileLabel
     }

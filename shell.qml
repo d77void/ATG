@@ -14,6 +14,20 @@ ShellRoot {
     EwmhWorkspaces { id: desktopWorkspaces }
     BarStatus { id: desktopStatus }
     Weather { id: localWeather }
+    CmusControl { id: cmusControl }
+    MusicPicker { id: musicPicker; cmus: cmusControl }
+    Dashboard {
+        id: dashboard
+        status: desktopStatus
+        weather: localWeather
+        cmus: cmusControl
+        onMusicPickerRequested: screen => musicPicker.open(screen)
+        onNetworkRequested: appLauncher.runInTerminal(["nmtui"], "")
+        onLockRequested: screen => sessionMenu.lock(screen)
+        onLogoutRequested: screen => sessionMenu.logout(screen)
+        onRebootRequested: screen => sessionMenu.reboot(screen)
+        onPoweroffRequested: screen => sessionMenu.poweroff(screen)
+    }
     WallpaperState { id: wallpaperState }
     WallpaperPicker { wallpaper: wallpaperState }
 
@@ -42,6 +56,8 @@ ShellRoot {
                 + "  " + clock.date.toLocaleTimeString(root.systemLocale, Locale.ShortFormat)
             launcherOpen: appLauncher.visible && appLauncher.screen === screen
             sessionOpen: sessionMenu.visible && sessionMenu.screen === screen
+            dashboardOpen: (dashboard.visible && dashboard.screen === screen)
+                || (musicPicker.visible && musicPicker.screen === screen)
             osdOpen: osdPopup.visible && osdPopup.screen === screen
             profileLabel: osdPopup.profileLabel
             onLauncherRequested: appLauncher.toggle(screen)

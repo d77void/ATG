@@ -39,6 +39,13 @@ Scope {
         return hours > 0 ? hours + "h " + total % 60 + "min" : total + "min";
     }
 
+    function refresh(): void {
+        cpuFile.reload();
+        memoryFile.reload();
+    }
+
+    Component.onCompleted: refresh()
+
     // Sample the Linux counters once for all bars.
     FileView {
         id: cpuFile

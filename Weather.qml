@@ -9,6 +9,11 @@ Scope {
     property string details: "Loading weather"
     readonly property string location: Quickshell.env("ATG_WEATHER_LOCATION") || ""
 
+    function refresh(): void {
+        if (!request.running)
+            request.running = true;
+    }
+
     Process {
         id: request
         command: [
