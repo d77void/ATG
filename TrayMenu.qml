@@ -8,7 +8,11 @@ MenuWindow {
 
     property var targetScreen: Qt.application.screens[0]
     property real center: 0
-    property var path: []
+    // One opener per open level, from the icon's own menu to the current
+    // submenu. The parents have to stay open: closing one frees its entries,
+    // and the submenu with them.
+    property var levels: []
+    readonly property var current: levels.length ? levels[levels.length - 1] : null
 
     screen: targetScreen
     x: Math.max(targetScreen.virtualX + 10, Math.min(targetScreen.virtualX + center - width / 2,
@@ -21,16 +25,38 @@ MenuWindow {
     function openFor(item: var, output: var, position: real): void {
         targetScreen = output;
         center = position;
-        path = [item.menu];
+        reset();
+        enter(item.menu);
         showMenu();
         box.forceActiveFocus();
     }
 
-    onVisibleChanged: if (!visible) path = []
+    function enter(handle: var): void {
+        levels = levels.concat([level.createObject(menu, { menu: handle })]);
+    }
 
-    QsMenuOpener {
-        id: opener
-        menu: menu.path.length ? menu.path[menu.path.length - 1] : null
+    function back(): void {
+        const last = current;
+        levels = levels.slice(0, -1);
+        last.destroy();
+    }
+
+    function reset(): void {
+        const old = levels;
+        levels = [];
+        for (let i = old.length - 1; i >= 0; i--)
+            old[i].destroy();
+    }
+
+    onVisibleChanged: if (!visible) reset()
+
+    // An application that quits takes its menu with it.
+    readonly property bool alive: current !== null && current.menu !== null
+    onAliveChanged: if (visible && !alive) Qt.callLater(hide)
+
+    Component {
+        id: level
+        QsMenuOpener {}
     }
 
     component Entry: Rectangle {
@@ -103,13 +129,13 @@ MenuWindow {
                 width: parent.width
 
                 Entry {
-                    visible: menu.path.length > 1
+                    visible: menu.levels.length > 1
                     label: "‹ Back"
-                    onChosen: menu.path = menu.path.slice(0, -1)
+                    onChosen: menu.back()
                 }
 
                 Repeater {
-                    model: opener.children
+                    model: menu.current ? menu.current.children : null
 
                     Loader {
                         id: row
@@ -132,7 +158,7 @@ MenuWindow {
                                 mark: row.modelData.hasChildren ? "›" : row.modelData.checkState === Qt.Checked ? "✓" : ""
                                 onChosen: {
                                     if (row.modelData.hasChildren) {
-                                        menu.path = menu.path.concat([row.modelData]);
+                                        menu.enter(row.modelData);
                                     } else {
                                         row.modelData.triggered();
                                         menu.hide();
