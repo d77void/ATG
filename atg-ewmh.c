@@ -1,6 +1,8 @@
 #include <X11/Xatom.h>
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
+#include <X11/extensions/XInput2.h>
+#include <X11/extensions/Xfixes.h>
 #include <errno.h>
 #include <limits.h>
 #include <stdint.h>
@@ -88,6 +90,19 @@ static void watch_desktops(Display *display, Window root, Atom current)
     Atom urgent = XInternAtom(display, "_D77_WORKSPACE_URGENT", False);
     XSelectInput(display, root, PropertyChangeMask);
 
+    /* A compositing manager owns this selection for as long as it runs. */
+    char selection[32];
+    snprintf(selection, sizeof selection, "_NET_WM_CM_S%d", DefaultScreen(display));
+    Atom compositor = XInternAtom(display, selection, False);
+    int fixes_event = -1, fixes_error;
+    if (XFixesQueryExtension(display, &fixes_event, &fixes_error))
+        XFixesSelectSelectionInput(display, root, compositor,
+                                   XFixesSetSelectionOwnerNotifyMask |
+                                   XFixesSelectionWindowDestroyNotifyMask |
+                                   XFixesSelectionClientCloseNotifyMask);
+    else
+        fixes_event = -1;
+
     for (;;) {
         unsigned long desktops = read_cardinal(display, root, count, 0);
         printf("{\"count\":%lu,\"current\":%lu,\"names\":",
@@ -97,17 +112,60 @@ static void watch_desktops(Display *display, Window root, Atom current)
         write_desktop_array(display, root, window_counts, desktops);
         printf(",\"urgent\":");
         write_desktop_array(display, root, urgent, desktops);
-        puts("}");
+        printf(",\"composited\":%s}\n",
+               XGetSelectionOwner(display, compositor) != None ? "true" : "false");
         if (fflush(stdout) == EOF)
             return;
 
         XEvent event;
         do {
             XNextEvent(display, &event);
-        } while (event.type != PropertyNotify ||
-                 (event.xproperty.atom != current && event.xproperty.atom != count &&
-                  event.xproperty.atom != names && event.xproperty.atom != window_counts &&
-                  event.xproperty.atom != urgent));
+        } while (!(fixes_event >= 0 && event.type == fixes_event + XFixesSelectionNotify) &&
+                 (event.type != PropertyNotify ||
+                  (event.xproperty.atom != current && event.xproperty.atom != count &&
+                   event.xproperty.atom != names && event.xproperty.atom != window_counts &&
+                   event.xproperty.atom != urgent)));
+    }
+}
+
+/* Print the root position of every button press on the display. Raw events
+ * report presses on other clients' windows without grabbing the pointer. */
+static int watch_presses(Display *display, Window root)
+{
+    int opcode, first_event, first_error, major = 2, minor = 2;
+    if (!XQueryExtension(display, "XInputExtension", &opcode, &first_event, &first_error) ||
+        XIQueryVersion(display, &major, &minor) != Success) {
+        fputs("atg-ewmh: XInput 2 is not available\n", stderr);
+        return EXIT_FAILURE;
+    }
+
+    unsigned char bits[XIMaskLen(XI_RawButtonPress)] = {0};
+    XISetMask(bits, XI_RawButtonPress);
+    XIEventMask mask = {
+        .deviceid = XIAllMasterDevices, .mask_len = sizeof bits, .mask = bits
+    };
+    XISelectEvents(display, root, &mask, 1);
+
+    for (;;) {
+        XEvent event;
+        XNextEvent(display, &event);
+        if (event.type != GenericEvent || event.xcookie.extension != opcode ||
+            !XGetEventData(display, &event.xcookie))
+            continue;
+        int button = ((XIRawEvent *)event.xcookie.data)->detail;
+        XFreeEventData(display, &event.xcookie);
+        if (button >= 4 && button <= 7) /* wheel */
+            continue;
+
+        Window root_window, child;
+        int x, y, window_x, window_y;
+        unsigned int state;
+        if (!XQueryPointer(display, root, &root_window, &child, &x, &y,
+                           &window_x, &window_y, &state))
+            continue;
+        printf("%d %d\n", x, y);
+        if (fflush(stdout) == EOF)
+            return EXIT_SUCCESS;
     }
 }
 
@@ -129,13 +187,14 @@ static int select_desktop(Display *display, Window root, Atom current,
 int main(int argc, char **argv)
 {
     int watch = argc == 2 && strcmp(argv[1], "watch") == 0;
-    if (!watch && (argc != 3 || strcmp(argv[1], "select") != 0)) {
-        fputs("Usage: atg-ewmh watch | select INDEX\n", stderr);
+    int presses = argc == 2 && strcmp(argv[1], "presses") == 0;
+    if (!watch && !presses && (argc != 3 || strcmp(argv[1], "select") != 0)) {
+        fputs("Usage: atg-ewmh watch | presses | select INDEX\n", stderr);
         return EXIT_FAILURE;
     }
 
     unsigned long desktop = 0;
-    if (!watch) {
+    if (!watch && !presses) {
         char *end;
         errno = 0;
         desktop = strtoul(argv[2], &end, 10);
@@ -157,6 +216,8 @@ int main(int argc, char **argv)
     int status = EXIT_SUCCESS;
     if (watch)
         watch_desktops(display, root, current);
+    else if (presses)
+        status = watch_presses(display, root);
     else
         status = select_desktop(display, root, current, desktop);
 

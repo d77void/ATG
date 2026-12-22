@@ -9,7 +9,7 @@ CFLAGS ?= -O2 -Wall -Wextra
 all: atg-ewmh
 
 atg-ewmh: atg-ewmh.c
-	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $< -lX11
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $< -lX11 -lXfixes -lXi
 
 install: atg-ewmh
 	install -d "$(INSTALLDIR)" "$(INSTALLDIR)/assets" "$(INSTALLDIR)/backdrop" \

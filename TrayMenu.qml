@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import "theme"
 
 // Menu of a tray icon. Submenus replace the list, with an entry to go back.
@@ -95,6 +96,39 @@ MenuWindow {
         TapHandler { enabled: parent.active; onTapped: parent.chosen() }
     }
 
+    function pressedAt(x: real, y: real): void {
+        const output = Qt.application.screens.find(output => {
+            const scale = output.devicePixelRatio;
+            return x >= output.virtualX && x < output.virtualX + output.width * scale
+                && y >= output.virtualY && y < output.virtualY + output.height * scale;
+        });
+        if (!output)
+            return;
+        const left = output.virtualX + (x - output.virtualX) / output.devicePixelRatio;
+        const top = output.virtualY + (y - output.virtualY) / output.devicePixelRatio;
+        const inMenu = left >= menu.x && left < menu.x + menu.width
+            && top >= menu.y && top < menu.y + menu.height;
+        // The bar's clicks reach the MouseArea below.
+        const inBar = left >= output.virtualX + 10 && left < output.virtualX + output.width - 10
+            && top >= output.virtualY + 8 && top < output.virtualY + 48;
+        if (!inMenu && !inBar)
+            hide();
+    }
+
+    // Clicks on the desktop and on other programs' windows.
+    Process {
+        command: [Quickshell.shellPath("atg-ewmh"), "presses"]
+        running: menu.visible
+        stderr: SplitParser { onRead: line => console.warn(line) }
+        stdout: SplitParser {
+            onRead: line => {
+                const point = line.split(" ").map(Number);
+                if (menu.visible)
+                    menu.pressedAt(point[0], point[1]);
+            }
+        }
+    }
+
     // While a popup is open Qt sends it the clicks made on the bar too.
     MouseArea {
         anchors.fill: parent
@@ -111,7 +145,7 @@ MenuWindow {
         id: box
 
         anchors.fill: parent
-        radius: 12
+        radius: Colors.windowRadius
         color: Colors.bgDark
         border.color: Colors.magenta
         focus: true
