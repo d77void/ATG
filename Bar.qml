@@ -15,6 +15,7 @@ Scope {
     property bool osdOpen: false
     required property string profileLabel
 
+    signal trayMenuRequested(var item, real center)
     signal launcherRequested
     signal sessionRequested
     signal volumeRequested
@@ -276,6 +277,11 @@ Scope {
                 anchors.right: parent.right
                 height: parent.height
                 spacing: bar.compact ? 12 : 26
+
+                Tray {
+                    height: parent.height
+                    onMenuRequested: (item, center) => bar.trayMenuRequested(item, center)
+                }
 
                 MetricButton {
                     visible: bar.width >= 700 && bar.status.cpu >= 0

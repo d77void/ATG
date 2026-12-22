@@ -96,6 +96,11 @@ terminal used by the launcher. Click the battery indicator to cycle the availabl
 profiles and show the new profile in the OSD. Hover over the battery for the current
 profile and the battery estimate.
 
+Programs with a StatusNotifier icon appear in the tray, left of the CPU indicator. Left
+click activates the program, middle click runs its secondary action and right click opens
+its menu. Icons that only use the older XEmbed protocol are not shown. If icons are missing
+in the tray or the launcher, set `QS_ICON_THEME` to your icon theme before starting ATG.
+
 Set `TERMINAL` to a terminal executable name or absolute path in the Xorg session
 environment to choose which terminal ATG uses. Otherwise, ATG uses the first available
 terminal from `st`, `alacritty`, `kitty`, `xfce4-terminal`, `terminator`, `wezterm`, and

@@ -11,6 +11,7 @@ ShellRoot {
     Launcher { id: appLauncher }
     SessionMenu { id: sessionMenu }
     Osd { id: osdPopup }
+    TrayMenu { id: trayMenu }
     EwmhWorkspaces { id: desktopWorkspaces }
     BarStatus { id: desktopStatus }
     Weather { id: localWeather }
@@ -64,6 +65,7 @@ ShellRoot {
             onSessionRequested: sessionMenu.toggle(screen)
             onVolumeRequested: osdPopup.enqueue("volume-mute")
             onVolumeAdjusted: steps => osdPopup.adjustVolume(steps)
+            onTrayMenuRequested: (item, center) => trayMenu.openFor(item, screen, center + x - screen.virtualX)
             onNetworkRequested: appLauncher.runInTerminal(["nmtui"], "")
             onProfileRequested: osdPopup.enqueue("power-profile")
             onProfileCycleRequested: osdPopup.enqueue("power-cycle")
