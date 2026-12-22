@@ -13,11 +13,11 @@ MenuWindow {
     property string actionName: ""
     readonly property var actions: [
         { label: "Lock", icon: "󰌾", color: Colors.blue, command: ["amorphis", "--backend", "x11"] },
-        { label: "Suspend", icon: "󰒲", color: Colors.yellow, command: ["loginctl", "suspend"] },
-        { label: "Restart", icon: "󰑓", color: Colors.yellow, command: ["loginctl", "reboot"] },
-        { label: "Shut down", icon: "󰐥", color: Colors.red, command: ["loginctl", "poweroff"] },
+        { label: "Suspend", icon: "󰒲", color: Colors.yellow, command: ["sh", Quickshell.shellPath("session-backend.sh"), "suspend"] },
+        { label: "Restart", icon: "󰑓", color: Colors.yellow, command: ["sh", Quickshell.shellPath("session-backend.sh"), "reboot"] },
+        { label: "Shut down", icon: "󰐥", color: Colors.red, command: ["sh", Quickshell.shellPath("session-backend.sh"), "poweroff"] },
         { label: "Log out", icon: "󰍃", color: Colors.red,
-          command: ["loginctl", "terminate-session", Quickshell.env("XDG_SESSION_ID") || "self"] }
+          command: ["sh", Quickshell.shellPath("session-backend.sh"), "logout"] }
     ]
 
     screen: targetScreen

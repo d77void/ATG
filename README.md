@@ -26,8 +26,8 @@ root properties from the window manager. The session menu uses
 - A C compiler, `make`, and the Xlib development headers to build the workspace helper.
 - `feh`, `jq`, Bash, and `flock` for wallpaper selection. The decorative backdrop uses Python 3,
   `xrandr`, and ImageMagick with librsvg support. Install [Matugen](https://github.com/InioX/matugen) 4.x for wallpaper colors.
-- `pactl` for volume, `brightnessctl` for backlight control, and Amorphis and `loginctl`
-  for the session actions. Network and battery status use NetworkManager and UPower.
+- `pactl` for volume, `brightnessctl` for backlight control, and Amorphis for
+  locking. The other session actions use `loginctl`, or passwordless `sudo` where there is none. Network and battery status use NetworkManager and UPower.
   The network button uses `nmtui`.
 - Eww with X11 support and either `dgop` or `atop` for System Monitor.
   `powerprofilesctl` and a running power-profiles-daemon enable power profile switching.

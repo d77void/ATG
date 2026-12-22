@@ -15,7 +15,7 @@ install: atg-ewmh
 	install -d "$(INSTALLDIR)" "$(INSTALLDIR)/assets" "$(INSTALLDIR)/backdrop" \
 		"$(INSTALLDIR)/monitor" "$(INSTALLDIR)/theme"
 	install -m 755 atg-ewmh "$(INSTALLDIR)/"
-	install -m 644 *.qml osd-backend.sh wallpaper-backend.sh README.md LICENSE "$(INSTALLDIR)/"
+	install -m 644 *.qml osd-backend.sh session-backend.sh wallpaper-backend.sh README.md LICENSE "$(INSTALLDIR)/"
 	install -m 644 assets/ATG.png "$(INSTALLDIR)/assets/"
 	install -m 644 backdrop/d77-logo.svg backdrop/render.py "$(INSTALLDIR)/backdrop/"
 	install -m 755 monitor/d77-monitor "$(INSTALLDIR)/monitor/"
