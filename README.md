@@ -25,7 +25,7 @@ root properties from the window manager. The session menu uses
 - Quickshell with X11 support, wmd77, and an Xorg session.
 - A C compiler, `make`, and the Xlib development headers to build the workspace helper.
 - `feh`, `jq`, Bash, and `flock` for wallpaper selection. The decorative backdrop uses Python 3,
-  `xrandr`, and ImageMagick with librsvg support. Install [Matugen](https://github.com/InioX/matugen) 4.x for wallpaper colors.
+  `xrandr`, and `rsvg-convert` from librsvg. Install [Matugen](https://github.com/InioX/matugen) 4.x for wallpaper colors.
 - `pactl` for volume, `brightnessctl` for backlight control, and Amorphis for
   locking. The other session actions use `loginctl`, or passwordless `sudo` where there is none. Network and battery status use NetworkManager and UPower.
   The network button uses `nmtui`.
