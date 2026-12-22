@@ -199,7 +199,7 @@ MenuWindow {
 
     Rectangle {
         anchors.fill: parent
-        radius: 12
+        radius: Colors.windowRadius
         color: Colors.bg
         border.color: Colors.magenta
         border.width: 2

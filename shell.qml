@@ -38,6 +38,12 @@ ShellRoot {
         value: wallpaperState.currentPath
     }
 
+    Binding {
+        target: Colors
+        property: "composited"
+        value: desktopWorkspaces.composited
+    }
+
     SystemClock {
         id: clock
         precision: SystemClock.Minutes

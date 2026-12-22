@@ -11,6 +11,7 @@ Item {
     property var names: []
     property var windowCounts: []
     property var urgent: []
+    property bool composited: false
 
     function isUrgent(index: int): bool {
         return urgent.length === count && urgent[index] === 1;
@@ -37,6 +38,7 @@ Item {
                 workspaces.names = state.names;
                 workspaces.windowCounts = state.windowCounts ?? [];
                 workspaces.urgent = state.urgent ?? [];
+                workspaces.composited = state.composited;
                 workspaces.count = state.count;
                 workspaces.current = state.current < state.count ? state.current : -1;
             }

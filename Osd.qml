@@ -104,7 +104,7 @@ Window {
 
     Rectangle {
         anchors.fill: parent
-        radius: 12
+        radius: Colors.windowRadius
         color: Colors.bg
         border.color: Colors.muted
 

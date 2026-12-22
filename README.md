@@ -23,7 +23,7 @@ root properties from the window manager. The session menu uses
 ## Before you install
 
 - Quickshell with X11 support, wmd77, and an Xorg session.
-- A C compiler, `make`, and the Xlib development headers to build the workspace helper.
+- A C compiler, `make`, and the development headers of Xlib, libXfixes and libXi to build the X11 helper.
 - `feh`, `jq`, Bash, and `flock` for wallpaper selection. The decorative backdrop uses Python 3,
   `xrandr`, and `rsvg-convert` from librsvg. Install [Matugen](https://github.com/InioX/matugen) 4.x for wallpaper colors.
 - `pactl` for volume, `brightnessctl` for backlight control, and Amorphis for
@@ -100,6 +100,9 @@ Programs with a StatusNotifier icon appear in the tray, left of the CPU indicato
 click activates the program, middle click runs its secondary action and right click opens
 its menu. Icons that only use the older XEmbed protocol are not shown. If icons are missing
 in the tray or the launcher, set `QS_ICON_THEME` to your icon theme before starting ATG.
+
+The bar and the menus have rounded corners while a compositor such as picom is running, and
+square ones otherwise. They change as soon as the compositor starts or stops.
 
 Set `TERMINAL` to a terminal executable name or absolute path in the Xorg session
 environment to choose which terminal ATG uses. Otherwise, ATG uses the first available

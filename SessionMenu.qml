@@ -116,7 +116,7 @@ MenuWindow {
         id: sessionBox
 
         anchors.fill: parent
-        radius: 12
+        radius: Colors.windowRadius
         color: Colors.bgDark
         border.color: Colors.red
         border.width: 2

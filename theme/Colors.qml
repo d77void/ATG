@@ -6,6 +6,11 @@ import Quickshell.Io
 Singleton {
     id: colors
 
+    // Without a compositing manager X11 paints the transparent corners of a
+    // rounded window black, so windows are square then.
+    property bool composited: false
+    readonly property int windowRadius: composited ? 12 : 0
+
     property string wallpaperPath: ""
     property real mix: 0
     property var palette: ({})

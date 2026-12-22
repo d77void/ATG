@@ -102,7 +102,7 @@ Scope {
     Rectangle {
         parent: bar.useDock ? (dockWindow.item?.contentItem ?? null) : legacyBar.contentItem
         anchors.fill: parent
-        radius: 12
+        radius: Colors.windowRadius
         color: bar.background
 
         Rectangle {
@@ -387,7 +387,7 @@ Scope {
 
         Rectangle {
             anchors.fill: parent
-            radius: 8
+            radius: Math.min(8, Colors.windowRadius)
             color: bar.background
             border.color: bar.separator
 
